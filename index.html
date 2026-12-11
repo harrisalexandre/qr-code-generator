@@ -3,186 +3,441 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gerador de QR Code</title>
-<meta name="description" content="Cole um link e gere um QR Code para baixar ou copiar e colar em projetos e apresentações.">
+<title>QR Maker - Gerador de QR Code</title>
+<meta name="description" content="Cole um link, personalize e baixe seu QR Code em PNG ou SVG, ou copie e cole direto no slide ou projeto.">
 <style>
-  :root { --bg:#f5f6f8; --card:#fff; --ink:#15181d; --muted:#646b76; --line:#dde0e5; --accent:#2b59ff; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  main { max-width: 880px; margin: 0 auto; padding: 32px 16px 48px; }
-  h1 { font-size: 1.6rem; margin: 0 0 4px; }
-  p.sub { margin: 0 0 24px; color: var(--muted); }
-  .grid { display:grid; grid-template-columns: 1fr 340px; gap: 20px; align-items:start; }
-  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
-  label { display:block; font-size:.85rem; font-weight:600; margin: 14px 0 6px; }
-  label:first-child { margin-top:0; }
-  input[type=text], input[type=url], select { width:100%; padding:11px 12px; font:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
-  input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  .row { display:flex; gap:12px; }
-  .row > div { flex:1; }
-  input[type=color] { width:100%; height:42px; padding:3px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  input[type=range] { width:100%; }
-  .out { text-align:center; }
-  .preview { background: repeating-conic-gradient(#eceef2 0% 25%, #fff 0% 50%) 50% / 16px 16px; border:1px solid var(--line); border-radius:8px; padding:14px; display:flex; justify-content:center; min-height:240px; align-items:center; }
-  .preview canvas { width:100%; max-width:280px; height:auto; image-rendering: pixelated; display:block; }
-  .empty { color:var(--muted); font-size:.9rem; }
-  .btns { display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:14px; }
-  button { font:inherit; font-weight:600; padding:11px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button:hover:not(:disabled) { filter: brightness(.96); }
+  :root { --bg:#f7f6f2; --card:#fff; --ink:#15181d; --muted:#5f6670; --line:#dfe2dc; --accent:#3f7a1f; --accent-ink:#fff; --soft:#e9f1de; --shadow:0 6px 24px rgba(30,50,20,.07); }
+  :root[data-theme=dark] { --bg:#12150f; --card:#1b2016; --ink:#eef1ea; --muted:#9aa591; --line:#2c3325; --accent:#7cc04a; --accent-ink:#0f1409; --soft:#27301d; --shadow:none; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  svg.i { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  header { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .bar { max-width:1100px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:18px; }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:800; font-size:1.25rem; color:var(--ink); text-decoration:none; }
+  .brand svg { width:30px; height:30px; color:var(--accent); }
+  nav { display:flex; gap:4px; flex:1; }
+  nav a { padding:8px 16px; border-radius:999px; color:var(--ink); text-decoration:none; font-weight:500; }
+  nav a:hover, nav a.on { background:var(--soft); color:var(--accent); }
+  @media (max-width:720px){ nav { display:none; } .bar { justify-content:space-between; } }
+  .icon-btn { width:40px; height:40px; padding:0; display:grid; place-items:center; }
+  main { max-width:1100px; margin:0 auto; padding:30px 16px 20px; }
+  h1 { text-align:center; font-size:clamp(1.8rem,5vw,2.8rem); margin:0; letter-spacing:-.02em; }
+  h1 em { font-style:normal; color:var(--accent); }
+  .sub { text-align:center; color:var(--muted); margin:8px 0 6px; font-size:1.05rem; }
+  .rule { width:60px; height:4px; border-radius:4px; background:var(--accent); margin:12px auto 26px; }
+  .grid { display:grid; grid-template-columns:1fr 380px; gap:22px; align-items:start; }
+  @media (max-width:860px){ .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:var(--shadow); }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .tab { display:flex; gap:6px; align-items:center; padding:8px 12px; border-radius:999px; font-size:.88rem; }
+  .tab.on { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  label { display:flex; align-items:center; gap:8px; font-weight:700; font-size:.9rem; margin:16px 0 7px; }
+  label svg { color:var(--accent); }
+  .fields > label:first-child { margin-top:0; }
+  input[type=text], input[type=url], input[type=tel], input[type=email], input[type=password], textarea, select {
+    width:100%; padding:12px 13px; font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:10px; }
+  textarea { resize:vertical; min-height:84px; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--soft); }
+  .row { display:flex; gap:14px; } .row > div { flex:1; min-width:0; }
+  .inline { display:flex; gap:8px; }
+  .color { display:flex; align-items:center; gap:8px; border:1.5px solid var(--line); border-radius:10px; padding:5px 8px; background:var(--card); }
+  .color input[type=color] { width:34px; height:30px; border:0; padding:0; background:none; cursor:pointer; }
+  .color input[type=text] { border:0; padding:6px 4px; box-shadow:none; font-family:ui-monospace,monospace; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  button { font:inherit; font-weight:600; padding:11px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; display:inline-flex; gap:8px; align-items:center; justify-content:center; }
+  button:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  button.primary:hover:not(:disabled) { color:var(--accent-ink); filter:brightness(1.08); }
   button:disabled { opacity:.45; cursor:not-allowed; }
-  .full { grid-column: 1 / -1; }
-  #msg { min-height: 1.3em; margin-top:10px; font-size:.85rem; color:var(--muted); }
-  #msg.err { color:#c0392b; }
-  footer { margin-top: 28px; text-align:center; color:var(--muted); font-size:.8rem; }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; }
+  .seg button { padding:8px 12px; font-size:.88rem; } .seg button.on { background:var(--soft); border-color:var(--accent); color:var(--accent); }
+  details { margin-top:18px; border-top:1px solid var(--line); padding-top:12px; }
+  summary { cursor:pointer; font-weight:700; }
+  .check { display:flex; gap:8px; align-items:center; font-weight:500; margin:12px 0 0; }
+  .check input { accent-color:var(--accent); width:17px; height:17px; }
+  .out { text-align:center; position:sticky; top:76px; }
+  .preview { background:repeating-conic-gradient(#e7e9e3 0% 25%, #fff 0% 50%) 50%/16px 16px; border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; justify-content:center; align-items:center; min-height:290px; }
+  .preview canvas { width:100%; max-width:300px; height:auto; display:block; border-radius:6px; }
+  .empty { color:#667; font-size:.92rem; background:#fffc; padding:6px 10px; border-radius:8px; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; } .full { grid-column:1/-1; }
+  #msg { min-height:1.4em; margin-top:10px; font-size:.86rem; color:var(--muted); } #msg.err { color:#c0392b; }
+  .meta { font-size:.8rem; color:var(--muted); margin-top:6px; }
+  .feats { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:34px 0 8px; }
+  @media (max-width:720px){ .feats { grid-template-columns:1fr; } }
+  .feat { display:flex; gap:14px; align-items:center; }
+  .feat .ic { width:52px; height:52px; border-radius:14px; background:var(--soft); color:var(--accent); display:grid; place-items:center; flex:none; } .feat .ic svg { width:26px; height:26px; }
+  .feat b { display:block; font-size:1.05rem; } .feat span { color:var(--muted); font-size:.92rem; }
+  h2 { font-size:1.5rem; margin:44px 0 14px; letter-spacing:-.01em; }
+  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; counter-reset:s; padding:0; list-style:none; }
+  @media (max-width:860px){ .steps { grid-template-columns:1fr 1fr; } }
+  .steps li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; color:var(--muted); }
+  .steps li::before { content:counter(s); display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-weight:800; margin-bottom:8px; }
+  .steps b { display:block; color:var(--ink); margin-bottom:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; }
+  .chip { text-align:left; padding:12px 14px; flex-direction:column; align-items:flex-start; gap:2px; }
+  .chip small { font-weight:400; color:var(--muted); }
+  .hist { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:12px; }
+  .hist button { flex-direction:column; padding:10px; font-size:.75rem; font-weight:500; word-break:break-all; }
+  .hist canvas { width:90px; height:90px; border-radius:6px; }
+  .hint { color:var(--muted); font-size:.9rem; }
+  footer { text-align:center; color:var(--muted); font-size:.82rem; padding:24px 16px 36px; }
+  footer a { color:var(--accent); }
 </style>
 </head>
 <body>
-<main>
-  <h1>Gerador de QR Code</h1>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.3A9 9 0 1 1 21 12z"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+</defs></svg>
+
+<header><div class="bar">
+  <a class="brand" href="#gerador"><svg class="i"><use href="#i-qr"/></svg>QR Maker</a>
+  <nav><a class="on" href="#gerador">Gerador</a><a href="#como">Como funciona</a><a href="#exemplos">Exemplos</a><a href="#historico">Histórico</a></nav>
+  <button class="icon-btn" id="theme" title="Modo escuro" aria-label="Alternar modo escuro"><svg class="i"><use href="#i-moon"/></svg></button>
+  <button class="primary" id="share"><svg class="i"><use href="#i-share"/></svg>Compartilhar</button>
+</div></header>
+
+<main id="gerador">
+  <h1>Gerador de <em>QR Code</em></h1>
   <p class="sub">Cole um link, baixe a imagem ou copie e cole direto no slide ou projeto.</p>
+  <div class="rule"></div>
 
   <div class="grid">
     <section class="card">
-      <label for="url">Link (URL) ou texto</label>
-      <input id="url" type="text" placeholder="https://exemplo.com" autofocus autocomplete="off" spellcheck="false">
+      <div class="tabs" id="tabs"></div>
+      <div class="fields" id="fields"></div>
 
       <div class="row">
-        <div>
-          <label for="fg">Cor do QR</label>
-          <input id="fg" type="color" value="#000000">
-        </div>
-        <div>
-          <label for="bg">Cor do fundo</label>
-          <input id="bg" type="color" value="#ffffff">
-        </div>
+        <div><label for="fgT"><svg class="i"><use href="#i-qr"/></svg>Cor do QR</label>
+          <div class="color"><input id="fg" type="color" value="#000000"><input id="fgT" type="text" value="#000000" maxlength="7" spellcheck="false"></div></div>
+        <div><label for="bgT"><svg class="i"><use href="#i-layers"/></svg>Cor do fundo</label>
+          <div class="color"><input id="bg" type="color" value="#ffffff"><input id="bgT" type="text" value="#ffffff" maxlength="7" spellcheck="false"></div></div>
       </div>
-
       <div class="row">
-        <div>
-          <label for="ec">Correção de erro</label>
-          <select id="ec">
-            <option value="L">Baixa (L)</option>
-            <option value="M" selected>Média (M)</option>
-            <option value="Q">Alta (Q)</option>
-            <option value="H">Máxima (H)</option>
-          </select>
-        </div>
-        <div>
-          <label for="size">Tamanho do arquivo</label>
-          <select id="size">
-            <option value="512">512 px</option>
-            <option value="1024" selected>1024 px</option>
-            <option value="2048">2048 px</option>
-          </select>
-        </div>
+        <div><label for="ec"><svg class="i"><use href="#i-shield"/></svg>Correção de erro</label>
+          <select id="ec"><option value="L">Baixa (L)</option><option value="M" selected>Média (M)</option><option value="Q">Alta (Q)</option><option value="H">Máxima (H)</option></select></div>
+        <div><label for="size"><svg class="i"><use href="#i-expand"/></svg>Tamanho do arquivo</label>
+          <select id="size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option><option value="4096">4096 px</option></select></div>
       </div>
-
-      <label for="margin">Margem: <span id="marginVal">4</span></label>
+      <label for="margin"><svg class="i"><use href="#i-expand"/></svg>Margem: <span id="marginVal">4</span></label>
       <input id="margin" type="range" min="0" max="10" value="4">
+
+      <details open>
+        <summary>Estilo</summary>
+        <label>Formato dos pontos</label>
+        <div class="seg" id="dots"></div>
+        <label>Formato dos cantos</label>
+        <div class="seg" id="eyes"></div>
+        <label class="check" style="margin-top:14px"><input type="checkbox" id="transp"> Fundo transparente (só PNG e SVG)</label>
+        <label class="check"><input type="checkbox" id="grad"> Degradê na cor do QR</label>
+        <div id="gradBox" style="display:none;margin-top:10px"><div class="color"><input id="fg2" type="color" value="#3f7a1f"><input id="fg2T" type="text" value="#3f7a1f" maxlength="7" spellcheck="false"></div></div>
+      </details>
+
+      <details>
+        <summary>Logo no centro</summary>
+        <p class="hint">Coloca uma imagem no meio. A correção de erro sobe para máxima automaticamente.</p>
+        <div class="inline">
+          <button id="logoBtn" type="button"><svg class="i"><use href="#i-img"/></svg>Escolher imagem</button>
+          <button id="logoRm" type="button" disabled><svg class="i"><use href="#i-trash"/></svg>Remover</button>
+          <input id="logoFile" type="file" accept="image/*" hidden>
+        </div>
+        <label for="logoSize">Tamanho do logo: <span id="logoSizeVal">22</span>%</label>
+        <input id="logoSize" type="range" min="10" max="30" value="22">
+      </details>
     </section>
 
     <section class="card out">
-      <div class="preview" id="preview"><span class="empty" id="empty">Digite um link para gerar</span></div>
+      <div class="preview" id="preview"></div>
+      <div class="meta" id="meta"></div>
       <div class="btns">
-        <button class="primary" id="dlPng" disabled>Baixar PNG</button>
-        <button id="dlSvg" disabled>Baixar SVG</button>
-        <button id="cpImg" class="full" disabled>Copiar imagem</button>
-        <button id="cpSvg" class="full" disabled>Copiar SVG (código)</button>
+        <button class="primary" id="dlPng" disabled><svg class="i"><use href="#i-dl"/></svg>Baixar PNG</button>
+        <button id="dlSvg" disabled><svg class="i"><use href="#i-dl"/></svg>Baixar SVG</button>
+        <button id="cpImg" class="full" disabled><svg class="i"><use href="#i-copy"/></svg>Copiar imagem</button>
+        <button id="cpSvg" class="full" disabled><svg class="i"><use href="#i-code"/></svg>Copiar SVG (código)</button>
+        <button id="cpTxt" class="full" disabled><svg class="i"><use href="#i-link"/></svg>Copiar conteúdo do QR</button>
       </div>
       <div id="msg" role="status"></div>
     </section>
   </div>
-  <footer>Tudo roda no seu navegador. Nenhum link é enviado para servidor.</footer>
+
+  <div class="feats">
+    <div class="feat"><div class="ic"><svg class="i"><use href="#i-bolt"/></svg></div><div><b>Rápido e fácil</b><span>Gere seu QR Code em segundos.</span></div></div>
+    <div class="feat"><div class="ic"><svg class="i"><use href="#i-sliders"/></svg></div><div><b>Personalizável</b><span>Cores, formato, logo, margem e tamanho.</span></div></div>
+    <div class="feat"><div class="ic"><svg class="i"><use href="#i-dl"/></svg></div><div><b>Pronto para usar</b><span>Baixe em PNG ou SVG, ideal para slides, impressos e projetos.</span></div></div>
+  </div>
+
+  <h2 id="como">Como funciona</h2>
+  <ol class="steps">
+    <li><b>Escolha o tipo</b>Link, texto, Wi-Fi, e-mail, telefone ou WhatsApp.</li>
+    <li><b>Preencha</b>O QR aparece na hora, sem apertar botão.</li>
+    <li><b>Personalize</b>Cores, formato, logo e tamanho.</li>
+    <li><b>Baixe ou copie</b>PNG, SVG ou direto para a área de transferência.</li>
+  </ol>
+
+  <h2 id="exemplos">Exemplos</h2>
+  <p class="hint">Clique para testar.</p>
+  <div class="chips" id="examples"></div>
+
+  <h2 id="historico">Histórico</h2>
+  <p class="hint">Fica salvo só neste navegador.</p>
+  <div class="hist" id="hist"></div>
+  <p><button id="histClr" style="margin-top:12px"><svg class="i"><use href="#i-trash"/></svg>Limpar histórico</button></p>
 </main>
+<footer>Tudo roda no seu navegador. Nenhum dado é enviado para servidor. · <a href="https://github.com/harrisalexandre/qr-code-generator">Código no GitHub</a></footer>
 
 <script src="qrcode.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const el = { url:$('url'), fg:$('fg'), bg:$('bg'), ec:$('ec'), size:$('size'), margin:$('margin') };
-const preview = $('preview');
-const buttons = ['dlPng','dlSvg','cpImg','cpSvg'].map($);
-let current = null; // módulos do QR atual
+const ICON = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 
-function say(t, err) { const m = $('msg'); m.textContent = t || ''; m.className = err ? 'err' : ''; if (t && !err) setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 2500); }
-function setEnabled(on) { buttons.forEach(b => b.disabled = !on); }
+/* ---------- tipos de conteúdo ---------- */
+const TYPES = {
+  url:   { label:'Link',     icon:'link',  fields:[{k:'v', l:'Link (URL)', ph:'https://exemplo.com', t:'text', icon:'link', paste:true}],
+           build: d => { const v=(d.v||'').trim(); return v && !/^[a-z][a-z0-9+.-]*:/i.test(v) && /^[^\s]+\.[^\s]{2,}/.test(v) ? 'https://'+v : v; } },
+  text:  { label:'Texto',    icon:'text',  fields:[{k:'v', l:'Texto', ph:'Escreva qualquer texto', area:true, icon:'text'}], build: d => d.v||'' },
+  wifi:  { label:'Wi-Fi',    icon:'wifi',  fields:[{k:'s', l:'Nome da rede (SSID)', ph:'MinhaRede', icon:'wifi'},{k:'p', l:'Senha', ph:'senha da rede', icon:'shield'},{k:'e', l:'Segurança', sel:[['WPA','WPA/WPA2/WPA3'],['WEP','WEP'],['nopass','Sem senha']]},{k:'h', l:'Rede oculta', chk:true}],
+           build: d => { if(!d.s) return ''; const x=s=>String(s).replace(/([\;,:"])/g,'\\$1'); const e=d.e||'WPA'; return `WIFI:T:${e};S:${x(d.s)};${e==='nopass'?'':'P:'+x(d.p||'')+';'}${d.h?'H:true;':''};`; } },
+  mail:  { label:'E-mail',   icon:'mail',  fields:[{k:'a', l:'Endereço', ph:'nome@exemplo.com', t:'email', icon:'mail'},{k:'s', l:'Assunto (opcional)', ph:'Assunto', icon:'text'},{k:'b', l:'Mensagem (opcional)', area:true, icon:'text'}],
+           build: d => { if(!d.a) return ''; const q=[d.s&&'subject='+encodeURIComponent(d.s), d.b&&'body='+encodeURIComponent(d.b)].filter(Boolean).join('&'); return 'mailto:'+d.a.trim()+(q?'?'+q:''); } },
+  tel:   { label:'Telefone', icon:'phone', fields:[{k:'n', l:'Número com DDD', ph:'+55 11 91234-5678', t:'tel', icon:'phone'}], build: d => d.n ? 'tel:'+d.n.replace(/[^\d+]/g,'') : '' },
+  zap:   { label:'WhatsApp', icon:'chat',  fields:[{k:'n', l:'Número com DDD e país', ph:'55 11 91234-5678', t:'tel', icon:'phone'},{k:'m', l:'Mensagem pronta (opcional)', area:true, icon:'chat'}],
+           build: d => { const n=(d.n||'').replace(/\D/g,''); return n ? 'https://wa.me/'+n+(d.m?'?text='+encodeURIComponent(d.m):'') : ''; } },
+};
+const EXAMPLES = [
+  {t:'url', d:{v:'https://github.com'}, name:'Site', desc:'github.com'},
+  {t:'wifi', d:{s:'Visitantes', p:'12345678', e:'WPA'}, name:'Wi-Fi', desc:'Rede Visitantes'},
+  {t:'zap', d:{n:'5511912345678', m:'Olá! Vim pelo QR Code.'}, name:'WhatsApp', desc:'Mensagem pronta'},
+  {t:'mail', d:{a:'contato@exemplo.com', s:'Contato'}, name:'E-mail', desc:'contato@exemplo.com'},
+  {t:'tel', d:{n:'+5511912345678'}, name:'Telefone', desc:'Ligar direto'},
+];
 
-function build() {
-  const text = el.url.value.trim();
-  $('marginVal').textContent = el.margin.value;
-  if (!text) { current = null; preview.innerHTML = '<span class="empty">Digite um link para gerar</span>'; setEnabled(false); say(''); return; }
-  try {
-    const qr = qrcode(0, el.ec.value);
-    qr.addData(text, 'Byte');
-    qr.make();
-    const n = qr.getModuleCount();
-    current = { n, dark: (r, c) => qr.isDark(r, c) };
-  } catch (e) {
-    current = null; setEnabled(false);
-    preview.innerHTML = '<span class="empty">Texto longo demais</span>';
-    say('Texto longo demais para um QR Code. Reduza ou use correção de erro menor.', true);
-    return;
-  }
-  draw(preview, 560, true);
-  setEnabled(true); say('');
+const S = { type:'url', data:{}, dots:'square', eyes:'square', logo:null };
+const el = { fg:$('fg'), fgT:$('fgT'), bg:$('bg'), bgT:$('bgT'), fg2:$('fg2'), fg2T:$('fg2T'), ec:$('ec'), size:$('size'), margin:$('margin'), transp:$('transp'), grad:$('grad'), logoSize:$('logoSize') };
+const preview = $('preview'), buttons = ['dlPng','dlSvg','cpImg','cpSvg','cpTxt'].map($);
+let current = null, content = '';
+
+/* ---------- UI: abas e campos ---------- */
+function renderTabs() {
+  $('tabs').innerHTML = Object.entries(TYPES).map(([k,t]) => `<button class="tab ${k===S.type?'on':''}" data-t="${k}" type="button">${ICON(t.icon)}${t.label}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { S.type = b.dataset.t; S.data = {}; renderTabs(); renderFields(); build(); });
+}
+function renderFields() {
+  const T = TYPES[S.type];
+  $('fields').innerHTML = T.fields.map(f => {
+    const id = 'f_' + f.k, val = S.data[f.k] ?? '';
+    if (f.chk) return `<label class="check"><input type="checkbox" id="${id}" ${val?'checked':''}> ${f.l}</label>`;
+    let inp;
+    if (f.sel) inp = `<select id="${id}">${f.sel.map(([v,n]) => `<option value="${v}" ${val===v?'selected':''}>${n}</option>`).join('')}</select>`;
+    else if (f.area) inp = `<textarea id="${id}" placeholder="${f.ph||''}">${val}</textarea>`;
+    else inp = `<input id="${id}" type="${f.t||'text'}" placeholder="${f.ph||''}" value="${String(val).replace(/"/g,'&quot;')}" autocomplete="off" spellcheck="false">`;
+    const paste = f.paste ? `<button type="button" id="pasteBtn" title="Colar da área de transferência">${ICON('paste')}Colar</button>` : '';
+    return `<label for="${id}">${ICON(f.icon||'text')}${f.l}</label><div class="inline">${inp}${paste}</div>`;
+  }).join('');
+  T.fields.forEach(f => { const e = $('f_' + f.k); e.addEventListener('input', () => { S.data[f.k] = f.chk ? e.checked : e.value; build(); }); if (f.sel && S.data[f.k] === undefined) S.data[f.k] = e.value; });
+  const pb = $('pasteBtn'); if (pb) pb.onclick = async () => { try { const t = await navigator.clipboard.readText(); $('f_v').value = t; S.data.v = t; build(); } catch { say('Não consegui acessar a área de transferência. Cole com Ctrl/Cmd+V.', true); } };
+  const first = $('fields').querySelector('input[type=text],input[type=tel],input[type=email],textarea'); if (first && matchMedia('(hover:hover)').matches) first.focus();
+}
+function seg(id, opts, key) {
+  $(id).innerHTML = opts.map(([v,n]) => `<button type="button" data-v="${v}" class="${S[key]===v?'on':''}">${n}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => { S[key] = b.dataset.v; seg(id, opts, key); build(); });
 }
 
-function draw(host, px, replace) {
-  const { n, dark } = current, m = +el.margin.value, total = n + m * 2;
-  const canvas = document.createElement('canvas');
-  const scale = Math.max(1, Math.floor(px / total));
-  canvas.width = canvas.height = total * scale;
-  const g = canvas.getContext('2d');
-  g.fillStyle = el.bg.value; g.fillRect(0, 0, canvas.width, canvas.height);
-  g.fillStyle = el.fg.value;
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (dark(r, c)) g.fillRect((c + m) * scale, (r + m) * scale, scale, scale);
-  if (host) { host.innerHTML = ''; host.appendChild(canvas); }
+/* ---------- mensagens ---------- */
+function say(t, err) { const m = $('msg'); m.textContent = t || ''; m.className = err ? 'err' : ''; if (t && !err) setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 3000); }
+const setEnabled = on => buttons.forEach(b => b.disabled = !on);
+
+/* ---------- geração ---------- */
+const HEX = /^#[0-9a-f]{6}$/i;
+function build() {
+  $('marginVal').textContent = el.margin.value; $('logoSizeVal').textContent = el.logoSize.value;
+  content = TYPES[S.type].build(S.data);
+  $('gradBox').style.display = el.grad.checked ? 'block' : 'none';
+  if (!content) { current = null; preview.innerHTML = '<span class="empty">Preencha os campos para gerar</span>'; $('meta').textContent = ''; setEnabled(false); say(''); return; }
+  const ecl = S.logo ? 'H' : el.ec.value;
+  try {
+    const qr = qrcode(0, ecl); qr.addData(content, 'Byte'); qr.make();
+    const n = qr.getModuleCount(); current = { n, dark:(r,c) => qr.isDark(r,c) };
+  } catch (e) {
+    current = null; setEnabled(false); preview.innerHTML = '<span class="empty">Conteúdo longo demais</span>';
+    say('Conteúdo longo demais para um QR Code. Reduza o texto ou use correção de erro menor.', true); return;
+  }
+  $('meta').textContent = `${current.n}×${current.n} módulos · correção ${ecl}${S.logo ? ' (logo)' : ''}`;
+  const c = render(560); c.style.background = ''; preview.innerHTML = ''; preview.appendChild(c); setEnabled(true); say('');
+}
+
+function inEye(r, c, n) { return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); }
+function logoRect(total) { const s = total * (+el.logoSize.value / 100); return { x:(total - s) / 2, y:(total - s) / 2, s }; }
+function hidden(r, c, m, total) { if (!S.logo) return false; const L = logoRect(total), pad = 0.6; const x = c + m, y = r + m; return x + 1 > L.x - pad && x < L.x + L.s + pad && y + 1 > L.y - pad && y < L.y + L.s + pad; }
+
+// Lista de formas em unidades de módulo (usada por PNG e SVG)
+function shapes() {
+  const { n, dark } = current, m = +el.margin.value, total = n + m * 2, out = [];
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (!dark(r, c) || inEye(r, c, n) || hidden(r, c, m, total)) continue;
+    const x = c + m, y = r + m;
+    if (S.dots === 'dots') out.push({ k:'c', x:x + .5, y:y + .5, r:.42 });
+    else if (S.dots === 'rounded') out.push({ k:'r', x, y, w:1, h:1, rx:.32 });
+    else out.push({ k:'r', x, y, w:1.02, h:1.02, rx:0 });
+  }
+  [[0,0],[0,n - 7],[n - 7,0]].forEach(([r, c]) => {
+    const x = c + m, y = r + m, rr = S.eyes === 'round' ? 2.4 : S.eyes === 'soft' ? 1.2 : 0, ri = S.eyes === 'round' ? 1.2 : S.eyes === 'soft' ? .6 : 0;
+    out.push({ k:'ring', x, y, rx:rr, rxi:ri });
+    out.push({ k:'r', x:x + 2, y:y + 2, w:3, h:3, rx:S.eyes === 'round' ? 1.5 : ri });
+  });
+  return { list: out, total, m };
+}
+
+function paint(g, s, px, fill) {
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+  g.fillStyle = fill;
+  if (s.k === 'c') { g.beginPath(); g.arc(s.x * px, s.y * px, s.r * px, 0, 7); g.fill(); }
+  else if (s.k === 'r') { rr(s.x * px, s.y * px, s.w * px, s.h * px, s.rx * px); g.fill(); }
+  else { // ring 7x7 com furo 5x5
+    rr(s.x * px, s.y * px, 7 * px, 7 * px, s.rx * px); rr2(g, (s.x + 1) * px, (s.y + 1) * px, 5 * px, 5 * px, s.rxi * px); g.fill('evenodd');
+  }
+}
+function rr2(g, x, y, w, h, r) { g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+
+function fillStyle(g, w) {
+  if (!el.grad.checked) return el.fg.value;
+  const gr = g.createLinearGradient(0, 0, w, w); gr.addColorStop(0, el.fg.value); gr.addColorStop(1, el.fg2.value); return gr;
+}
+
+function render(px, forceBg) {
+  const { list, total, m } = shapes();
+  const scale = Math.max(1, Math.round(px / total)), W = Math.round(px);
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = W;
+  const g = canvas.getContext('2d'), u = W / total;
+  if (forceBg || !el.transp.checked) { g.fillStyle = el.bg.value; g.fillRect(0, 0, W, W); }
+  // desenha em canvas separado para o degradê só pegar o QR
+  const fill = fillStyle(g, W);
+  g.fillStyle = fill; list.forEach(s => paint(g, s, u, fill));
+  if (S.logo) {
+    const L = logoRect(total), x = L.x * u, y = L.y * u, s = L.s * u;
+    g.fillStyle = el.bg.value; g.beginPath(); g.roundRect ? g.roundRect(x - u * .4, y - u * .4, s + u * .8, s + u * .8, u * 1.2) : g.rect(x, y, s, s); g.fill();
+    const iw = S.logo.naturalWidth, ih = S.logo.naturalHeight, k = Math.min(s / iw, s / ih), dw = iw * k, dh = ih * k;
+    g.drawImage(S.logo, x + (s - dw) / 2, y + (s - dh) / 2, dw, dh);
+  }
   return canvas;
 }
 
-// canvas no tamanho exato pedido (escala quebrada fica nítida pelo redimensionamento sem suavização)
-function exactCanvas(px) {
-  const base = draw(null, px);
-  if (base.width === px) return base;
-  const out = document.createElement('canvas'); out.width = out.height = px;
-  const g = out.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.drawImage(base, 0, 0, px, px); return out;
-}
-
 function svgString() {
-  const { n, dark } = current, m = +el.margin.value, total = n + m * 2;
-  let d = '';
-  for (let r = 0; r < n; r++) { let c = 0; while (c < n) { if (dark(r, c)) { let s = c; while (c < n && dark(r, c)) c++; d += `M${s + m} ${r + m}h${c - s}v1h-${c - s}z`; } else c++; } }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${el.size.value}" height="${el.size.value}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="${el.bg.value}"/><path d="${d}" fill="${el.fg.value}"/></svg>`;
+  const { list, total } = shapes(), px = el.size.value, f = n => +n.toFixed(3);
+  const id = 'g' + Math.random().toString(36).slice(2, 7);
+  let body = '';
+  list.forEach(s => {
+    if (s.k === 'c') body += `<circle cx="${f(s.x)}" cy="${f(s.y)}" r="${s.r}"/>`;
+    else if (s.k === 'r') body += `<rect x="${f(s.x)}" y="${f(s.y)}" width="${s.w}" height="${s.h}"${s.rx ? ` rx="${s.rx}"` : ''}/>`;
+    else {
+      const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+      body += `<path fill-rule="evenodd" d="${rr(s.x, s.y, 7, 7, s.rx)}${rr(s.x + 1, s.y + 1, 5, 5, s.rxi)}"/>`;
+    }
+  });
+  const fill = el.grad.checked ? `url(#${id})` : el.fg.value;
+  const defs = el.grad.checked ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${el.fg.value}"/><stop offset="1" stop-color="${el.fg2.value}"/></linearGradient></defs>` : '';
+  const bg = el.transp.checked ? '' : `<rect width="${total}" height="${total}" fill="${el.bg.value}"/>`;
+  let logo = '';
+  if (S.logo) { const L = logoRect(total), iw = S.logo.naturalWidth, ih = S.logo.naturalHeight, k = Math.min(L.s / iw, L.s / ih), dw = iw * k, dh = ih * k;
+    logo = `<rect x="${f(L.x - .4)}" y="${f(L.y - .4)}" width="${f(L.s + .8)}" height="${f(L.s + .8)}" rx="1.2" fill="${el.bg.value}"/><image href="${S.logoURL}" x="${f(L.x + (L.s - dw) / 2)}" y="${f(L.y + (L.s - dh) / 2)}" width="${f(dw)}" height="${f(dh)}"/>`; }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${px}" height="${px}">${defs}${bg}<g fill="${fill}" shape-rendering="geometricPrecision">${body}</g>${logo}</svg>`;
 }
 
-function fileBase() {
-  try { return 'qrcode-' + new URL(el.url.value.trim()).hostname.replace(/^www\./, ''); } catch { return 'qrcode'; }
-}
-function download(blob, name) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
+/* ---------- exportar ---------- */
+function fileBase() { try { return 'qrcode-' + new URL(content).hostname.replace(/^www\./, ''); } catch { return 'qrcode-' + S.type; } }
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 const toBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
+const exportCanvas = () => render(+el.size.value);
 
-$('dlPng').onclick = async () => { download(await toBlob(exactCanvas(+el.size.value)), fileBase() + '.png'); say('PNG baixado.'); };
-$('dlSvg').onclick = () => { download(new Blob([svgString()], { type: 'image/svg+xml' }), fileBase() + '.svg'); say('SVG baixado.'); };
-
+$('dlPng').onclick = async () => { download(await toBlob(exportCanvas()), fileBase() + '.png'); saveHist(); say('PNG baixado.'); };
+$('dlSvg').onclick = () => { download(new Blob([svgString()], { type:'image/svg+xml' }), fileBase() + '.svg'); saveHist(); say('SVG baixado.'); };
 $('cpImg').onclick = async () => {
-  try {
-    const blob = await toBlob(exactCanvas(+el.size.value));
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    say('Imagem copiada. É só colar (Ctrl/Cmd+V) no slide ou projeto.');
-  } catch (e) { say('Seu navegador bloqueou copiar imagem. Use Baixar PNG.', true); }
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': toBlob(exportCanvas()) })]); saveHist(); say('Imagem copiada. Cole (Ctrl/Cmd+V) no slide ou projeto.'); }
+  catch { say('Seu navegador bloqueou copiar imagem. Use Baixar PNG.', true); }
 };
-$('cpSvg').onclick = async () => {
-  try { await navigator.clipboard.writeText(svgString()); say('Código SVG copiado.'); }
-  catch (e) { say('Não foi possível copiar. Use Baixar SVG.', true); }
+$('cpSvg').onclick = async () => { try { await navigator.clipboard.writeText(svgString()); say('Código SVG copiado.'); } catch { say('Não foi possível copiar. Use Baixar SVG.', true); } };
+$('cpTxt').onclick = async () => { try { await navigator.clipboard.writeText(content); say('Conteúdo copiado.'); } catch { say('Não foi possível copiar.', true); } };
+
+/* ---------- compartilhar ---------- */
+$('share').onclick = async () => {
+  const url = location.href.split('#')[0];
+  try {
+    if (current && navigator.canShare) { const f = new File([await toBlob(exportCanvas())], fileBase() + '.png', { type:'image/png' }); if (navigator.canShare({ files:[f] })) { await navigator.share({ files:[f], title:'QR Code' }); return; } }
+    if (navigator.share) { await navigator.share({ title:'QR Maker', url }); return; }
+    await navigator.clipboard.writeText(url); say('Link do gerador copiado.');
+  } catch (e) { if (e.name !== 'AbortError') say('Não foi possível compartilhar.', true); }
 };
 
-Object.values(el).forEach(i => i.addEventListener('input', build));
-build();
+/* ---------- logo ---------- */
+$('logoBtn').onclick = () => $('logoFile').click();
+$('logoFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { S.logo = img; S.logoURL = r.result; $('logoRm').disabled = false; build(); }; img.src = r.result; };
+  r.readAsDataURL(f);
+};
+$('logoRm').onclick = () => { S.logo = null; S.logoURL = null; $('logoFile').value = ''; $('logoRm').disabled = true; build(); };
+
+/* ---------- cores ---------- */
+function bindColor(p, t) { p.addEventListener('input', () => { t.value = p.value; build(); }); t.addEventListener('input', () => { if (HEX.test(t.value)) { p.value = t.value; build(); } }); }
+bindColor(el.fg, el.fgT); bindColor(el.bg, el.bgT); bindColor(el.fg2, el.fg2T);
+[el.ec, el.size, el.margin, el.transp, el.grad, el.logoSize].forEach(i => i.addEventListener('input', build));
+
+/* ---------- tema ---------- */
+function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem('qr-theme', t); }
+setTheme(localStorage.getItem('qr-theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+/* ---------- exemplos ---------- */
+$('examples').innerHTML = EXAMPLES.map((e, i) => `<button class="chip" data-i="${i}" type="button"><span>${ICON(TYPES[e.t].icon)} ${e.name}</span><small>${e.desc}</small></button>`).join('');
+$('examples').querySelectorAll('button').forEach(b => b.onclick = () => { const e = EXAMPLES[b.dataset.i]; S.type = e.t; S.data = { ...e.d }; renderTabs(); renderFields(); build(); scrollTo({ top:0, behavior:'smooth' }); });
+
+/* ---------- histórico ---------- */
+const HKEY = 'qr-history';
+const getHist = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch { return []; } };
+function saveHist() {
+  if (!content) return;
+  const h = getHist().filter(x => !(x.t === S.type && x.c === content));
+  h.unshift({ t:S.type, d:S.data, c:content, fg:el.fg.value, bg:el.bg.value, dots:S.dots, eyes:S.eyes });
+  localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 12))); renderHist();
+}
+function renderHist() {
+  const h = getHist(); const box = $('hist'); $('histClr').style.display = h.length ? '' : 'none';
+  if (!h.length) { box.innerHTML = '<span class="hint">Nada por aqui ainda. Os QR Codes que você baixar ou copiar aparecem aqui.</span>'; return; }
+  box.innerHTML = ''; h.forEach(x => {
+    const b = document.createElement('button'); b.type = 'button';
+    try { const q = qrcode(0, 'M'); q.addData(x.c, 'Byte'); q.make(); const n = q.getModuleCount(), cv = document.createElement('canvas'), s = Math.ceil(180 / (n + 4)); cv.width = cv.height = (n + 4) * s; const g = cv.getContext('2d'); g.fillStyle = x.bg; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = x.fg; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + 2) * s, (r + 2) * s, s, s); b.appendChild(cv); } catch {}
+    b.appendChild(document.createTextNode(x.c.length > 34 ? x.c.slice(0, 32) + '…' : x.c));
+    b.onclick = () => { S.type = x.t; S.data = { ...x.d }; S.dots = x.dots; S.eyes = x.eyes; el.fg.value = el.fgT.value = x.fg; el.bg.value = el.bgT.value = x.bg; renderTabs(); renderFields(); initSeg(); build(); scrollTo({ top:0, behavior:'smooth' }); };
+    box.appendChild(b);
+  });
+}
+$('histClr').onclick = () => { localStorage.removeItem(HKEY); renderHist(); };
+
+/* ---------- init ---------- */
+function initSeg() {
+  seg('dots', [['square','Quadrado'],['rounded','Arredondado'],['dots','Bolinhas']], 'dots');
+  seg('eyes', [['square','Reto'],['soft','Suave'],['round','Redondo']], 'eyes');
+}
+// atalho: ?u=https://... pré-preenche o link
+const qs = new URLSearchParams(location.search); if (qs.get('u')) S.data.v = qs.get('u');
+renderTabs(); renderFields(); initSeg(); renderHist(); build();
 </script>
 </body>
 </html>

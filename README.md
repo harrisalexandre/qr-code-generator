@@ -11,12 +11,16 @@ Transforme qualquer link em um QR Code em segundos.
 3. O QR Code aparece na hora.
 4. Baixe em **PNG** ou **SVG**, ou clique em **Copiar imagem** e cole direto no slide ou projeto.
 
-## O que dá para ajustar
+## O que dá para fazer
 
-- Cor do QR e cor do fundo
-- Margem
-- Tamanho do arquivo (512, 1024 ou 2048 px)
-- Correção de erro (baixa a máxima)
+- Tipos: link, texto, Wi-Fi, e-mail, telefone e WhatsApp
+- Cores, degradê e fundo transparente
+- Formato dos pontos (quadrado, arredondado, bolinhas) e dos cantos
+- Logo no centro
+- Margem e tamanho do arquivo (512 a 4096 px)
+- Baixar PNG ou SVG, copiar imagem, copiar código SVG
+- Histórico local, modo escuro e botão Compartilhar
+- Atalho: `?u=https://seulink.com` já abre com o link preenchido
 
 ## Privacidade
 
