@@ -6,8 +6,8 @@
 <title>QR Maker - Gerador de QR Code</title>
 <meta name="description" content="Cole um link, personalize e baixe seu QR Code em PNG ou SVG, ou copie e cole direto no slide ou projeto.">
 <style>
-  :root { --bg:#f7f6f2; --card:#fff; --ink:#15181d; --muted:#5f6670; --line:#dfe2dc; --accent:#3f7a1f; --accent-ink:#fff; --soft:#e9f1de; --shadow:0 6px 24px rgba(30,50,20,.07); }
-  :root[data-theme=dark] { --bg:#12150f; --card:#1b2016; --ink:#eef1ea; --muted:#9aa591; --line:#2c3325; --accent:#7cc04a; --accent-ink:#0f1409; --soft:#27301d; --shadow:none; }
+  :root { --bg:#ffffff; --card:#ffffff; --ink:#111318; --muted:#6a707a; --line:#e6e8ec; --accent:#111318; --accent-ink:#ffffff; --soft:#f2f3f5; --shadow:0 6px 24px rgba(17,19,24,.06); }
+  :root[data-theme=dark] { --bg:#0e0f12; --card:#16181c; --ink:#f1f2f4; --muted:#9a9fa8; --line:#2a2d33; --accent:#f1f2f4; --accent-ink:#0e0f12; --soft:#22252a; --shadow:none; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   svg.i { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
@@ -56,7 +56,7 @@
   .check { display:flex; gap:8px; align-items:center; font-weight:500; margin:12px 0 0; }
   .check input { accent-color:var(--accent); width:17px; height:17px; }
   .out { text-align:center; position:sticky; top:76px; }
-  .preview { background:repeating-conic-gradient(#e7e9e3 0% 25%, #fff 0% 50%) 50%/16px 16px; border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; justify-content:center; align-items:center; min-height:290px; }
+  .preview { background:repeating-conic-gradient(#eceef1 0% 25%, #fff 0% 50%) 50%/16px 16px; border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; justify-content:center; align-items:center; min-height:290px; }
   .preview canvas { width:100%; max-width:300px; height:auto; display:block; border-radius:6px; }
   .empty { color:#667; font-size:.92rem; background:#fffc; padding:6px 10px; border-radius:8px; }
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; } .full { grid-column:1/-1; }
@@ -148,7 +148,7 @@
         <div class="seg" id="eyes"></div>
         <label class="check" style="margin-top:14px"><input type="checkbox" id="transp"> Fundo transparente (só PNG e SVG)</label>
         <label class="check"><input type="checkbox" id="grad"> Degradê na cor do QR</label>
-        <div id="gradBox" style="display:none;margin-top:10px"><div class="color"><input id="fg2" type="color" value="#3f7a1f"><input id="fg2T" type="text" value="#3f7a1f" maxlength="7" spellcheck="false"></div></div>
+        <div id="gradBox" style="display:none;margin-top:10px"><div class="color"><input id="fg2" type="color" value="#6b7280"><input id="fg2T" type="text" value="#6b7280" maxlength="7" spellcheck="false"></div></div>
       </details>
 
       <details>
